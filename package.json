@@ -34,7 +34,8 @@
     "test:coverage": "turbo run test:coverage",
     "contracts:build": "cd contracts && stellar contract build",
     "contracts:test": "cd contracts && cargo test",
-    "contracts:deploy:testnet": "node scripts/deploy-protect.mjs --network testnet"
+    "contracts:deploy:testnet": "node scripts/deploy-protect.mjs --network testnet",
+    "contracts:bindings": "pnpm --filter @checkout/soroban gen:bindings"
   },
   "dependencies": {
     "@libsql/client": "0.17.4"
