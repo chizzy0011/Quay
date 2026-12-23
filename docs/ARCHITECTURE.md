@@ -66,15 +66,19 @@ graph LR
 
 ### The rule: the domain never imports a chain SDK
 
-`packages/core` has zero dependencies on `@stellar/stellar-sdk`, `node:*` I/O modules, or
-either adapter package. Chain-specific behavior (building a Stellar transaction, polling
+`packages/core` has zero dependencies on `@stellar/stellar-sdk`, `node:*` I/O modules, either
+adapter package, or `@checkout/soroban` (the generated contract bindings, which import the
+Stellar SDK). Chain-specific behavior (building a Stellar transaction, polling
 Horizon, talking to an anchor's SEP endpoints) lives behind `RailPort` / `WatcherPort` /
 `OffRampPort` in the adapter packages. The domain only ever sees the port's plain-data
 shapes (`PaymentRequest`, `NormalizedPayment`, `OffRampQuote`, `OffRampJob`).
 
 **Enforcement:** this isn't just a convention — `scripts/check-domain-boundary.mjs` walks
-`packages/core/src` and fails if any file imports `@stellar/*`, any `node:*` module, or
-either adapter package. It runs in CI (`pnpm docs:check-domain-boundary`, see `ci.yml`), so
+`packages/core/src` and fails if any file imports `@stellar/*`, any `node:*` module, either
+adapter package (`@checkout/stellar`, `@checkout/offramp`) or `@checkout/soroban`. It
+counts every form: `import … from`, a re-export (`export … from`), a bare `import "x"` and a
+dynamic `import("x")`. `packages/core/test/exports.test.ts` pins the names the API and web
+import, so a change to `index.ts` cannot drop one. It runs in CI (`pnpm docs:check-domain-boundary`, see `ci.yml`), so
 a PR that violates the boundary fails the build, not just code review.
 
 The non-custodial rule — the server never signs for a seller — has its own guard.
